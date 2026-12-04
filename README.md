@@ -1,19 +1,49 @@
 # ASTITVA OS (v6.0.0-GOD-MODE)
 
+**The AI agent OS and system Copilot for rooted Android.**
+
 <div align="center">
-  <a href="https://github.com/starboyffx-byte/astitva/releases/download/v1.0.0/astitva_os_v1.apk">
+  <a href="https://starboyffx-byte.github.io/ASTITVA-OS/">
+    <img src="https://img.shields.io/badge/Website-Live-58e6ff?style=for-the-badge&logo=githubpages&logoColor=white" alt="ASTITVA OS website" />
+  </a>
+  <a href="https://github.com/starboyffx-byte/ASTITVA-OS/releases/latest/download/astitva_os_v1.apk">
     <img src="https://img.shields.io/badge/Download-ASTITVA_OS_v1.0.0_APK-brightgreen?style=for-the-badge&logo=android" alt="Download APK" />
+  </a>
+  <a href="https://github.com/starboyffx-byte/ASTITVA-OS/stargazers">
+    <img src="https://img.shields.io/github/stars/starboyffx-byte/ASTITVA-OS?style=for-the-badge&logo=github" alt="GitHub stars" />
   </a>
 </div>
 
-**ASTITVA** is a professional-grade, living, self-aware system Copilot and autonomous Agent OS built exclusively for rooted Android devices. Running directly within the Android ecosystem, it coordinates system interaction, perception, and reasoning using a decoupled vision-action loop.
+<div align="center">
+  <a href="#-what-is-astitva-os">About</a> ·
+  <a href="#-core-features--subsystem-architecture">Features</a> ·
+  <a href="#-complete-installation--provisioning-guide">Install</a> ·
+  <a href="#-screenshots">Screenshots</a> ·
+  <a href="https://starboyffx-byte.github.io/ASTITVA-OS/">Website</a> ·
+  <a href="https://github.com/starboyffx-byte/ASTITVA-OS/releases">Releases</a>
+</div>
+
+**ASTITVA OS** is a professional-grade, living, self-aware system Copilot and autonomous Agent OS built exclusively for rooted Android devices. Running directly within the Android ecosystem, it coordinates system interaction, perception, and reasoning using a decoupled vision-action loop.
 
 ---
 
 ### 👑 Project Details & Core Credits
 - **Architect & Developer:** Vicky  
 - **Co-developer & Maintainer:** [@sitaraladkaa](https://github.com/sitaraladkaa) ([Instagram Profile](https://www.instagram.com/sitaraladkaa?igsh=MWVoOTJtOWV4dTU4dQ==))
-- **Precompiled Release:** [🚀 Download astitva_os_v1.apk (v1.0.0)](https://github.com/starboyffx-byte/astitva/releases/download/v1.0.0/astitva_os_v1.apk)
+- **Website:** [starboyffx-byte.github.io/ASTITVA-OS](https://starboyffx-byte.github.io/ASTITVA-OS/)
+- **Precompiled Release:** [🚀 Download astitva_os_v1.apk (v1.0.0)](https://github.com/starboyffx-byte/ASTITVA-OS/releases/latest/download/astitva_os_v1.apk)
+
+---
+
+## 🤖 What is ASTITVA OS?
+
+**ASTITVA OS** (also written **Astitva OS**) is an Android AI agent and system Copilot for rooted phones and tablets. It combines three layers into one continuous loop:
+
+1. **Perception** — screen captures through Android's MediaProjection API plus a structured accessibility node tree.
+2. **Reasoning** — cloud LLMs (Gemini, Claude, OpenAI, DeepSeek, Groq, OpenRouter, SambaNova, Cerebras, GitHub Models) or fully offline GGUF vision-language models.
+3. **Action** — root-level taps, long presses, swipes and text input through `su`, so the agent can operate apps that expose no automation API.
+
+The project targets **Android 8.0+ (API level 26+)**, is written in **Kotlin**, and builds directly on-device in **Termux** without a desktop IDE. It is intended for developers and power users who want a local-first, inspectable Android automation agent rather than a cloud-only chatbot.
 
 ---
 
@@ -40,7 +70,7 @@ graph TD
 Below is a demonstration showing **ASTITVA OS** operating live, reading the Android screen layout, and executing automation flows:
 
 <div align="center">
-  <video src="https://github.com/starboyffx-byte/astitva/raw/main/media/video/astitva_ui_recording.mp4" controls="controls" width="100%" style="max-width: 600px;"></video>
+  <video src="https://github.com/starboyffx-byte/ASTITVA-OS/raw/main/media/video/astitva_ui_recording.mp4" controls="controls" width="100%" style="max-width: 600px;"></video>
 </div>
 
 > [!NOTE]
@@ -50,14 +80,14 @@ Below is a demonstration showing **ASTITVA OS** operating live, reading the Andr
 
 ---
 
-## 🛠️ Complete Installation & Provisioning Guide
+## 🛠 Complete Installation & Provisioning Guide
 
 To run ASTITVA OS, your device must be **rooted** (with `su` binary installed and accessible to Termux) and have Android OS 8.0 (API level 26) or higher.
 
 ### Step 1: Clone the Repository & Setup Environment
 Ensure that you have Git, Python, and the Android compiler toolchain installed in your Termux environment:
 ```bash
-git clone https://github.com/starboyffx-byte/astitva.git
+git clone https://github.com/starboyffx-byte/ASTITVA-OS.git
 cd astitva
 ```
 
@@ -108,7 +138,7 @@ chmod +x run_setup.sh
 
 ---
 
-## 🖼️ User Interface Screenshot Gallery
+## 🖼 Screenshots
 
 The following screenshots demonstrate ASTITVA OS's visual overlay HUD, active logs, live assistant configurations, and holographic Orb:
 
@@ -131,6 +161,27 @@ The following screenshots demonstrate ASTITVA OS's visual overlay HUD, active lo
 | **IRL Vision Analysis Feed** | **Active System Logs View** |
 |:---:|:---:|
 | ![IRL Vision](media/screenshots/Screenshot_2026-06-25-21-38-13-48_f948e77bb88eda248236c52d6a454a83.jpg) | ![System Logs](media/screenshots/Screenshot_2026-06-25-21-38-18-19_f948e77bb88eda248236c52d6a454a83.jpg) |
+
+📱 **[View the full screenshot gallery on the ASTITVA OS website →](https://starboyffx-byte.github.io/ASTITVA-OS/#screenshots)**
+
+---
+
+## ❓ FAQ
+
+### What is ASTITVA OS?
+ASTITVA OS is an AI agent OS and system Copilot for rooted Android. It perceives the screen through MediaProjection and Android accessibility, reasons with a cloud or local LLM, and executes taps, swipes and text input through root.
+
+### Does ASTITVA OS require root?
+Yes. It requires a rooted device with the `su` binary available to Termux. Root is used for gesture injection and for the automated provisioning script.
+
+### Can ASTITVA OS run offline?
+Yes. Local GGUF vision-language models can be placed in `/sdcard/AstitvaModels` and run entirely on-device, without a cloud API key.
+
+### Which Android versions are supported?
+Android 8.0 (API level 26) and newer.
+
+### How do I install ASTITVA OS?
+Download `astitva_os_v1.apk` from [GitHub Releases](https://github.com/starboyffx-byte/ASTITVA-OS/releases/latest), or clone the repository and run `build_v2.sh` in Termux followed by `run_setup.sh` with root.
 
 ---
 

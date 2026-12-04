@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://starboyffx-byte.github.io/ASTITVA-OS/sitemap.xml

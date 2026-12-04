@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASTITVA OS — AI Agent OS &amp; System Copilot for Rooted Android</title>
+  <meta name="description" content="ASTITVA OS is an AI agent OS and system Copilot for rooted Android. It sees the screen, taps, swipes and types through root, and runs cloud or offline GGUF LLMs.">
+  <meta name="keywords" content="ASTITVA OS, ASTITVA, Android AI agent, system copilot, rooted Android, Android automation, accessibility automation, on-device LLM, GGUF, Kotlin, Termux, AI OS, Android OS">
+  <meta name="author" content="Vicky">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="theme-color" content="#05060a">
+  <link rel="canonical" href="https://starboyffx-byte.github.io/ASTITVA-OS/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ASTITVA OS">
+  <meta property="og:title" content="ASTITVA OS — AI Agent OS &amp; System Copilot for Rooted Android">
+  <meta property="og:description" content="A self-directed Android agent that perceives the screen, reasons with cloud or local LLMs, and acts through root-level gestures.">
+  <meta property="og:url" content="https://starboyffx-byte.github.io/ASTITVA-OS/">
+  <meta property="og:image" content="https://starboyffx-byte.github.io/ASTITVA-OS/assets/og-image.jpg">
+  <meta property="og:image:alt" content="ASTITVA OS main automation control panel on Android">
+  <meta property="og:image:width" content="1080">
+  <meta property="og:image:height" content="2412">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ASTITVA OS — AI Agent OS for Rooted Android">
+  <meta name="twitter:description" content="Perception, reasoning and root-level action in one Android agent OS. Cloud LLMs or fully offline GGUF models.">
+  <meta name="twitter:image" content="https://starboyffx-byte.github.io/ASTITVA-OS/assets/og-image.jpg">
+  <meta name="twitter:image:alt" content="ASTITVA OS running on Android">
+
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+
+  <style>
+    :root {
+      --bg: #05060a;
+      --bg-soft: #0a0c14;
+      --surface: rgba(255, 255, 255, 0.035);
+      --surface-strong: rgba(255, 255, 255, 0.065);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #eef1f8;
+      --muted: #a2a9bd;
+      --faint: #6d7488;
+      --cyan: #58e6ff;
+      --violet: #9d7bff;
+      --green: #8dffb8;
+      --gradient: linear-gradient(100deg, #58e6ff 0%, #9d7bff 55%, #ff8ad8 100%);
+      --radius: 20px;
+      --shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+      --max: 1140px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    ::selection { background: rgba(88, 230, 255, 0.28); color: #fff; }
+
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    img { max-width: 100%; height: auto; }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-weight: 650;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+    }
+
+    p { margin: 0; }
+
+    .wrap {
+      width: min(var(--max), calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -60px;
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--cyan);
+      color: #001318;
+      font-weight: 700;
+    }
+    .skip-link:focus { top: 16px; }
+
+    /* ---------- background ---------- */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(60rem 40rem at 78% -8%, rgba(157, 123, 255, 0.18), transparent 60%),
+        radial-gradient(52rem 36rem at 8% 2%, rgba(88, 230, 255, 0.13), transparent 62%),
+        radial-gradient(40rem 30rem at 50% 110%, rgba(255, 138, 216, 0.08), transparent 60%),
+        var(--bg);
+    }
+
+    .backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(60% 50% at 50% 0%, #000 0%, transparent 100%);
+    }
+
+    /* ---------- nav ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid transparent;
+      background: rgba(5, 6, 10, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    .nav.is-scrolled {
+      border-bottom-color: var(--border);
+      background: rgba(5, 6, 10, 0.82);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 72px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--text);
+      font-weight: 720;
+      letter-spacing: -0.02em;
+      font-size: 1.02rem;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      box-shadow: 0 0 0 1px var(--border-strong), 0 0 24px rgba(88, 230, 255, 0.22);
+    }
+    .brand small {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.19em;
+      color: var(--faint);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .nav-links a {
+      padding: 8px 13px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--surface);
+      text-decoration: none;
+    }
+    .nav-cta {
+      margin-left: 8px;
+      padding: 9px 16px !important;
+      border: 1px solid var(--border-strong);
+      color: var(--text) !important;
+      background: var(--surface-strong);
+    }
+    .nav-toggle {
+      display: none;
+      margin-left: auto;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* ---------- hero ---------- */
+    .hero {
+      position: relative;
+      padding: clamp(56px, 9vw, 108px) 0 clamp(50px, 7vw, 88px);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: clamp(30px, 5vw, 70px);
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(141, 255, 184, 0.12);
+    }
+    .hero h1 {
+      margin-top: 22px;
+      font-size: clamp(2.9rem, 6.4vw, 5.15rem);
+      letter-spacing: -0.055em;
+      line-height: 0.98;
+    }
+    .hero h1 .grad {
+      display: block;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero .lede {
+      margin-top: 24px;
+      max-width: 33rem;
+      color: var(--muted);
+      font-size: clamp(1.02rem, 1.9vw, 1.18rem);
+      line-height: 1.7;
+    }
+    .hero .lede strong { color: var(--text); font-weight: 600; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 12px 21px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--gradient);
+      color: #06080f;
+      box-shadow: 0 14px 40px -12px rgba(120, 170, 255, 0.55);
+    }
+    .btn-primary:hover { box-shadow: 0 20px 50px -12px rgba(120, 170, 255, 0.7); }
+    .btn-ghost {
+      border-color: var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn-ghost:hover { background: var(--surface-strong); }
+    .btn svg { width: 18px; height: 18px; flex: none; }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      margin-top: 22px;
+      color: var(--faint);
+      font-size: 0.82rem;
+    }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .hero-meta span::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--faint);
+    }
+
+    /* ---------- phone ---------- */
+    .phone-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      padding: 10px 0;
+    }
+    .phone-stage::before {
+      content: "";
+      position: absolute;
+      width: 78%;
+      aspect-ratio: 1;
+      top: 12%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(88, 230, 255, 0.2), rgba(157, 123, 255, 0.12) 42%, transparent 68%);
+      filter: blur(18px);
+    }
+    .phone {
+      position: relative;
+      width: min(302px, 78vw);
+      border-radius: 42px;
+      padding: 10px;
+      background: linear-gradient(160deg, #2a2f3d, #0b0d13 38%, #171b26);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 40px 90px -24px rgba(0, 0, 0, 0.95),
+        0 0 70px -18px rgba(88, 230, 255, 0.25);
+      transform: rotate(2.2deg);
+      transition: transform 0.4s ease;
+    }
+    .phone:hover { transform: rotate(0deg) translateY(-4px); }
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      translate: -50% 0;
+      width: 74px;
+      height: 8px;
+      border-radius: 999px;
+      background: #05060a;
+      z-index: 2;
+    }
+    .phone img {
+      display: block;
+      width: 100%;
+      border-radius: 34px;
+      object-fit: cover;
+      object-position: top;
+    }
+    .chip {
+      position: absolute;
+      z-index: 3;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      background: rgba(10, 12, 20, 0.86);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+      box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+    }
+    .chip b {
+      display: block;
+      color: var(--faint);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .chip-1 { top: 14%; left: -8%; animation: float 7s ease-in-out infinite; }
+    .chip-2 { top: 48%; right: -10%; animation: float 8s ease-in-out 1s infinite; }
+    .chip-3 { bottom: 9%; left: -5%; animation: float 7.5s ease-in-out 0.5s infinite; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    /* ---------- stats ---------- */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+      overflow: hidden;
+    }
+    .stat {
+      padding: 22px 24px;
+      border-left: 1px solid var(--border);
+    }
+    .stat:first-child { border-left: 0; }
+    .stat b {
+      display: block;
+      font-size: 1.32rem;
+      font-weight: 680;
+      letter-spacing: -0.03em;
+    }
+    .stat span {
+      display: block;
+      margin-top: 4px;
+      color: var(--faint);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ---------- sections ---------- */
+    .section { padding: clamp(64px, 9vw, 110px) 0; }
+    .section-head { max-width: 720px; }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--cyan);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: currentColor;
+    }
+    .section h2 {
+      margin-top: 16px;
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      letter-spacing: -0.045em;
+    }
+    .section-head p {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 46rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 38px;
+    }
+    .card {
+      position: relative;
+      padding: 26px 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-strong);
+      transform: translateY(-3px);
+    }
+    .card .icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(88, 230, 255, 0.08);
+      color: var(--cyan);
+    }
+    .card:nth-child(2n) .icon { background: rgba(157, 123, 255, 0.1); color: var(--violet); }
+    .card:nth-child(3n) .icon { background: rgba(141, 255, 184, 0.08); color: var(--green); }
+    .card .icon svg { width: 21px; height: 21px; }
+    .card h3 { margin-top: 18px; font-size: 1.05rem; letter-spacing: -0.02em; }
+    .card p { margin-top: 9px; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+    .card code {
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 0.8em;
+      color: #d7dcff;
+    }
+
+    /* ---------- loop ---------- */
+    .loop-panel {
+      margin-top: 40px;
+      padding: clamp(22px, 4vw, 40px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background:
+        radial-gradient(38rem 22rem at 85% 0%, rgba(157, 123, 255, 0.1), transparent 70%),
+        var(--surface);
+    }
+    .loop {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 28px;
+      counter-reset: step;
+    }
+    .loop-step {
+      position: relative;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(5, 6, 10, 0.55);
+    }
+    .loop-step::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      right: -22px;
+      translate: 0 -50%;
+      color: var(--faint);
+      font-size: 1.05rem;
+    }
+    .loop-step:last-child::after { content: "↺"; color: var(--cyan); }
+    .loop-step .num {
+      color: var(--faint);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+    }
+    .loop-step h3 { margin-top: 10px; font-size: 0.98rem; }
+    .loop-step p { margin-top: 6px; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+    .loop-step .tag {
+      display: inline-block;
+      margin-top: 12px;
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+    }
+
+    /* ---------- gallery ---------- */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 40px;
+    }
+    .shot {
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .shot:hover { border-color: var(--border-strong); transform: translateY(-4px); }
+    .shot img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 9 / 15.5;
+      object-fit: cover;
+      object-position: top;
+      border-bottom: 1px solid var(--border);
+    }
+    .shot figcaption {
+      padding: 11px 13px 13px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.4;
+    }
+    .shot figcaption b {
+      display: block;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    /* ---------- install ---------- */
+    .install-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(24px, 5vw, 56px);
+      margin-top: 38px;
+      align-items: start;
+    }
+    .steps { display: grid; gap: 14px; counter-reset: install; }
+    .step {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      gap: 14px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+    .step .n {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(88, 230, 255, 0.1);
+      color: var(--cyan);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .step h3 { font-size: 0.95rem; }
+    .step p { margin-top: 5px; color: var(--muted); font-size: 0.84rem; line-height: 1.55; }
+    .step code {
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 0.82em;
+    }
+    .terminal {
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: #07080d;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .terminal-bar i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2a2f3d;
+    }
+    .terminal-bar i:nth-child(1) { background: #ff6b6b; }
+    .terminal-bar i:nth-child(2) { background: #ffd166; }
+    .terminal-bar i:nth-child(3) { background: #67e8a0; }
+    .terminal-bar span {
+      margin-left: auto;
+      color: var(--faint);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+    }
+    .terminal pre {
+      margin: 0;
+      padding: 20px;
+      overflow-x: auto;
+      color: #c6cdf0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, "Courier New", monospace;
+      font-size: 0.78rem;
+      line-height: 1.85;
+    }
+    .terminal .c { color: #5b6480; }
+    .terminal .p { color: var(--green); }
+    .terminal .y { color: #ffd166; }
+    .notice {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 15px 17px;
+      border: 1px solid rgba(255, 209, 102, 0.25);
+      border-radius: 13px;
+      background: rgba(255, 209, 102, 0.06);
+      color: #e9dcb6;
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+    .notice svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: #ffd166; }
+
+    /* ---------- faq ---------- */
+    .faq { margin-top: 38px; display: grid; gap: 10px; max-width: 860px; }
+    details {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    details[open] { border-color: var(--border-strong); background: var(--surface-strong); }
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 17px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.94rem;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "+";
+      color: var(--faint);
+      font-size: 1.25rem;
+      font-weight: 400;
+      line-height: 1;
+      transition: transform 0.2s ease;
+    }
+    details[open] summary::after { transform: rotate(45deg); color: var(--cyan); }
+    details p {
+      padding: 0 20px 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+    details p code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.88em;
+    }
+
+    /* ---------- cta / footer ---------- */
+    .cta {
+      position: relative;
+      margin: 20px auto 0;
+      padding: clamp(38px, 7vw, 68px) clamp(24px, 5vw, 64px);
+      border: 1px solid var(--border-strong);
+      border-radius: 30px;
+      text-align: center;
+      overflow: hidden;
+      background:
+        radial-gradient(40rem 22rem at 50% -20%, rgba(88, 230, 255, 0.16), transparent 70%),
+        radial-gradient(36rem 20rem at 80% 120%, rgba(157, 123, 255, 0.18), transparent 70%),
+        var(--bg-soft);
+    }
+    .cta h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); }
+    .cta p { margin: 15px auto 0; max-width: 38rem; color: var(--muted); font-size: 0.98rem; }
+    .cta .actions { justify-content: center; }
+
+    footer {
+      margin-top: 72px;
+      border-top: 1px solid var(--border);
+      padding: 34px 0 46px;
+      color: var(--faint);
+      font-size: 0.8rem;
+    }
+    .foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .foot .brand { font-size: 0.92rem; }
+    .foot .brand img { width: 28px; height: 28px; border-radius: 8px; }
+    .foot-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      align-items: center;
+    }
+    .foot-links a { color: var(--muted); }
+    .foot-legal {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--faint);
+      max-width: 58rem;
+      line-height: 1.7;
+    }
+    .foot-legal strong { color: var(--muted); font-weight: 600; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.is-in { opacity: 1; transform: none; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 980px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+      .hero .lede { max-width: 40rem; }
+      .phone-stage { order: 2; }
+      .chip-1 { left: 2%; }
+      .chip-2 { right: 0; }
+      .chip-3 { left: 4%; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .loop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+      .loop-step:nth-child(2)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -19px; translate: -50% 0; }
+      .loop-step:nth-child(3)::after { content: "→"; }
+      .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .install-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .nav-links {
+        position: fixed;
+        inset: 72px 12px auto;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(8, 10, 17, 0.97);
+        box-shadow: var(--shadow);
+      }
+      .nav-links.is-open { display: flex; }
+      .nav-links a { padding: 12px 14px; border-radius: 10px; }
+      .nav-cta { margin-left: 0; text-align: center; }
+      .nav-toggle { display: block; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat:nth-child(3) { border-left: 0; border-top: 1px solid var(--border); }
+      .stat:nth-child(4) { border-top: 1px solid var(--border); }
+      .cards { grid-template-columns: 1fr; }
+      .loop { grid-template-columns: 1fr; }
+      .loop-step { padding: 18px; }
+      .loop-step::after { content: "↓" !important; right: auto !important; left: 50% !important; top: auto !important; bottom: -20px !important; translate: -50% 0 !important; }
+      .loop-step:last-child::after { content: "↺" !important; }
+      .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hero-meta { row-gap: 6px; }
+      .phone { transform: none; }
+      .chip { font-size: 0.68rem; padding: 7px 10px; }
+      .chip b { font-size: 0.53rem; }
+    }
+    @media (max-width: 420px) {
+      .wrap { width: calc(100% - 28px); }
+      .gallery { gap: 10px; }
+      .actions .btn { width: 100%; }
+      .hero h1 { font-size: 2.7rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://starboyffx-byte.github.io/ASTITVA-OS/#website",
+        "url": "https://starboyffx-byte.github.io/ASTITVA-OS/",
+        "name": "ASTITVA OS",
+        "description": "AI agent OS and system Copilot for rooted Android devices.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://starboyffx-byte.github.io/ASTITVA-OS/#app",
+        "name": "ASTITVA OS",
+        "alternateName": "Astitva OS",
+        "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "Android automation and AI assistant",
+        "operatingSystem": "Android 8.0+",
+        "softwareVersion": "6.0.0",
+        "fileFormat": "application/vnd.android.package-archive",
+        "downloadUrl": "https://github.com/starboyffx-byte/ASTITVA-OS/releases/latest/download/astitva_os_v1.apk",
+        "installUrl": "https://github.com/starboyffx-byte/ASTITVA-OS/releases/latest",
+        "codeRepository": "https://github.com/starboyffx-byte/ASTITVA-OS",
+        "url": "https://starboyffx-byte.github.io/ASTITVA-OS/",
+        "description": "ASTITVA OS is a self-directed system Copilot and agent OS for rooted Android. It perceives the screen through MediaProjection and accessibility, reasons with cloud LLMs or local GGUF models, and executes taps, swipes and text input through root.",
+        "author": { "@type": "Person", "name": "Vicky", "url": "https://github.com/starboyffx-byte" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "Screen perception with MediaProjection and accessibility XML tree",
+          "Root-level tap, long press, swipe and text input",
+          "Cloud LLM providers including Gemini, Claude, OpenAI, DeepSeek and Groq",
+          "Offline local GGUF vision-language models",
+          "SQLite FTS5 long-term memory",
+          "Android Keystore encrypted API keys",
+          "Voice assistant integration"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://starboyffx-byte.github.io/ASTITVA-OS/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is ASTITVA OS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ASTITVA OS is an AI agent OS and system Copilot for rooted Android devices. It watches the screen, builds context from the accessibility tree and screenshots, reasons with a cloud or local language model, and performs actions such as taps, swipes and text input through root."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does ASTITVA OS require root?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ASTITVA OS needs a rooted Android device with the su binary available to Termux. Root access is used by RootMotor to inject gestures and by the setup script to grant permissions and register system services."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which Android versions are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ASTITVA OS supports Android 8.0 (API level 26) and newer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can ASTITVA OS run offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. ASTITVA OS can load local GGUF models from /sdcard/AstitvaModels, so reasoning and vision analysis can run on-device without sending data to a cloud provider."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which AI models and providers does ASTITVA OS support?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ASTITVA OS routes prompts to Gemini, Claude, OpenAI, DeepSeek, Groq, OpenRouter, SambaNova, Cerebras and GitHub Models, and can also run downloaded GGUF models locally through its native inference libraries."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I install ASTITVA OS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Download astitva_os_v1.apk from GitHub Releases, or clone the repository in Termux, run build_v2.sh to compile and sign the APK, then run run_setup.sh with root to install it, grant permissions and enable the accessibility and voice services."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="nav" id="top">
+    <div class="wrap nav-inner">
+      <a class="brand" href="./" aria-label="ASTITVA OS home">
+        <img src="assets/icon.png" width="34" height="34" alt="ASTITVA OS app icon">
+        <span>ASTITVA OS<small>Android agent OS</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle navigation">☰</button>
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="https://github.com/starboyffx-byte/ASTITVA-OS" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="pill"><span class="dot" aria-hidden="true"></span> v6.0.0 · Rooted Android · API 26+</span>
+          <h1>ASTITVA OS<span class="grad">The AI agent OS for Android.</span></h1>
+          <p class="lede">
+            A self-directed <strong>system Copilot</strong> that sees your screen, understands context,
+            and acts through root-level gestures — powered by cloud LLMs or
+            <strong>fully offline GGUF models</strong>.
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/starboyffx-byte/ASTITVA-OS/releases/latest/download/astitva_os_v1.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              Download APK v1.0.0
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/starboyffx-byte/ASTITVA-OS" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+              View source
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span>Android 8.0+</span>
+            <span>Root required</span>
+            <span>Kotlin + Termux build</span>
+            <span>Proprietary licence</span>
+          </div>
+        </div>
+
+        <div class="phone-stage">
+          <div class="phone">
+            <img src="assets/shots/orb.jpg" width="1080" height="2412" alt="ASTITVA OS holographic orb overlay running on Android" fetchpriority="high">
+          </div>
+          <div class="chip chip-1"><b>Perception</b>Screen + XML tree</div>
+          <div class="chip chip-2"><b>Reasoning</b>Cloud or local LLM</div>
+          <div class="chip chip-3"><b>Action</b>Root gesture engine</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" aria-label="Project statistics">
+      <div class="stats">
+        <div class="stat"><b>9+</b><span>Cloud LLM providers</span></div>
+        <div class="stat"><b>On-device</b><span>GGUF vision models</span></div>
+        <div class="stat"><b>SQLite FTS5</b><span>Long-term memory</span></div>
+        <div class="stat"><b>AES/GCM</b><span>Keystore-sealed keys</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Capabilities</span>
+          <h2>A complete perception → reasoning → action loop.</h2>
+          <p>ASTITVA OS is not a chat window with a microphone. It is a system-level agent that reads the state of your phone, decides what to do, and executes the gesture itself.</p>
+        </div>
+
+        <div class="cards">
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <h3>Sees the screen</h3>
+            <p>A MediaProjection vision pipeline downsamples frames and skips unchanged screens, while the accessibility parser extracts labels, IDs, bounds and clickable nodes as a clean XML tree.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a2 2 0 1 1 4 0v5"/><path d="M13 11V4a2 2 0 1 1 4 0v7"/><path d="M17 11V6a2 2 0 1 1 4 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7v-2a2 2 0 1 1 4 0"/></svg></div>
+            <h3>Acts through root</h3>
+            <p><code>RootMotor</code> writes gesture commands to a superuser shell: tap, long press, swipe and type text into any app, bypassing sandbox restrictions.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3"/><path d="M12 19v3"/><path d="m4.9 4.9 2.1 2.1"/><path d="m17 17 2.1 2.1"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="m4.9 19.1 2.1-2.1"/><path d="m17 7 2.1-2.1"/><circle cx="12" cy="12" r="4"/></svg></div>
+            <h3>Thinks with any model</h3>
+            <p>Route prompts to Gemini, Claude, OpenAI, DeepSeek, Groq, OpenRouter, SambaNova, Cerebras or GitHub Models — or switch to local GGUF inference.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></div>
+            <h3>Remembers context</h3>
+            <p><code>MemoryCore</code> indexes facts and conversations in SQLite FTS5, with a <code>LIKE</code> fallback, so the agent carries long-term context between tasks.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></div>
+            <h3>Listens hands-free</h3>
+            <p>Registers as the default system voice assistant with its own speech recognition and interaction services, so the agent can be summoned without opening an app.</p>
+          </article>
+          <article class="card reveal">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2"/></svg></div>
+            <h3>Protects credentials</h3>
+            <p>API keys are encrypted with <code>AES/GCM/NoPadding</code> using hardware-backed Android Keystore keys and a random 12-byte IV before touching disk.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Architecture</span>
+          <h2>One continuous agent loop, not a one-shot prompt.</h2>
+          <p>Every cycle re-reads the device state, re-evaluates the goal and confirms the result of the previous action.</p>
+        </div>
+
+        <div class="loop-panel reveal">
+          <div class="loop">
+            <div class="loop-step">
+              <div class="num">01 / PLAN</div>
+              <h3>Brain state</h3>
+              <p>Holds the goal, conversation context and memory facts. Requests UI state and a fresh screen capture.</p>
+              <span class="tag">BrainManager.kt</span>
+            </div>
+            <div class="loop-step">
+              <div class="num">02 / PERCEIVE</div>
+              <h3>Screen + XML</h3>
+              <p>Accessibility provides the node tree. The vision service writes stable frames to the live buffer.</p>
+              <span class="tag">AstitvaAccessibility.kt</span>
+            </div>
+            <div class="loop-step">
+              <div class="num">03 / REASON</div>
+              <h3>Choose an action</h3>
+              <p>The model receives the combined context and returns a structured action: tap, swipe, type or answer.</p>
+              <span class="tag">BrainManager.kt</span>
+            </div>
+            <div class="loop-step">
+              <div class="num">04 / ACT</div>
+              <h3>Root gesture</h3>
+              <p>RootMotor executes the gesture, the UI updates, and debounced system events feed the next cycle.</p>
+              <span class="tag">RootMotor.kt</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screenshots">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Interface</span>
+          <h2>Inside ASTITVA OS</h2>
+          <p>Holographic orb overlay, autonomous agent controls, live vision analysis, memory logs and local model configuration — captured on a real device.</p>
+        </div>
+
+        <div class="gallery">
+          <figure class="shot reveal">
+            <img src="assets/shots/control-panel.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS main automation control panel">
+            <figcaption><b>Control panel</b>Main automation and agent controls</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="assets/shots/autonomous-agent.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS autonomous agent controls">
+            <figcaption><b>Autonomous agent</b>Goal-driven task execution</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="assets/shots/vision.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS live IRL vision analysis feed">
+            <figcaption><b>Vision feed</b>Live screen and camera analysis</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="assets/shots/local-gguf.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS local GGUF vision-language model configuration">
+            <figcaption><b>Local models</b>Offline GGUF VLM configuration</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="assets/shots/memory.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS SQLite memory database log viewer">
+            <figcaption><b>Memory</b>SQLite FTS5 context log</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="assets/shots/voice-assistant.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS voice assistant session">
+            <figcaption><b>Voice session</b>Hands-free assistant mode</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="assets/shots/services.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS permission and services status screen">
+            <figcaption><b>Services</b>Permissions and system status</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="assets/shots/security.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS encrypted API key setup screen">
+            <figcaption><b>Security</b>Keystore-encrypted keys</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="assets/shots/logs.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS active system logs view">
+            <figcaption><b>Logs</b>Live system and agent events</figcaption>
+          </figure>
+          <figure class="shot reveal">
+            <img src="assets/shots/orb.jpg" width="1080" height="2412" loading="lazy" alt="ASTITVA OS holographic orb overlay">
+            <figcaption><b>Orb overlay</b>Always-on holographic HUD</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">Get started</span>
+          <h2>Install on a rooted Android device.</h2>
+          <p>Use the prebuilt APK for the fastest path, or compile from source inside Termux. Both routes assume Android 8.0+ and a working <code>su</code> binary.</p>
+        </div>
+
+        <div class="install-grid">
+          <div class="steps">
+            <div class="step reveal">
+              <span class="n">1</span>
+              <div>
+                <h3>Download the APK</h3>
+                <p>Grab <code>astitva_os_v1.apk</code> from the latest GitHub release. You can also clone the repository in Termux and build it yourself.</p>
+              </div>
+            </div>
+            <div class="step reveal">
+              <span class="n">2</span>
+              <div>
+                <h3>Clone and build</h3>
+                <p>Install Git, Python and the Android toolchain in Termux, then run <code>build_v2.sh</code>. It compiles resources, dexes Kotlin bytecode, zipaligns and signs the APK.</p>
+              </div>
+            </div>
+            <div class="step reveal">
+              <span class="n">3</span>
+              <div>
+                <h3>Provision with root</h3>
+                <p>Run <code>run_setup.sh</code> as root. It installs the APK, grants runtime permissions, configures AppOps, enables the accessibility service and registers the voice assistant.</p>
+              </div>
+            </div>
+            <div class="step reveal">
+              <span class="n">4</span>
+              <div>
+                <h3>Connect a model</h3>
+                <p>Add a cloud API key in the security screen, or place GGUF models in <code>/sdcard/AstitvaModels</code> for fully local inference. Launch the orb and give it a goal.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal">
+            <div class="terminal" role="img" aria-label="Terminal commands to install ASTITVA OS from source">
+              <div class="terminal-bar" aria-hidden="true"><i></i><i></i><i></i><span>termux — bash</span></div>
+              <pre><code><span class="c"># 1. Clone the repository</span>
+<span class="p">~ $</span> git clone https://github.com/starboyffx-byte/ASTITVA-OS.git
+<span class="p">~ $</span> cd ASTITVA-OS
+
+<span class="c"># 2. Build the signed APK</span>
+<span class="p">~ $</span> chmod +x build_v2.sh
+<span class="p">~ $</span> ./build_v2.sh
+
+<span class="c"># 3. Install and provision as root</span>
+<span class="p">~ $</span> chmod +x run_setup.sh
+<span class="p">~ $</span> su -c ./run_setup.sh
+
+<span class="c"># 4. Or install the prebuilt APK</span>
+<span class="p">~ $</span> <span class="y">su -c 'pm install -r -d astitva_os_v1.apk'</span></code></pre>
+            </div>
+            <div class="notice">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+              <span><strong>Root-level automation is powerful.</strong> Review <code>run_setup.sh</code> and <code>build_v2.sh</code> before running them, and only install builds whose source you trust. ASTITVA OS is proprietary software published by its author.</span>
+            </div>
+            <div class="actions">
+              <a class="btn btn-primary" href="https://github.com/starboyffx-byte/ASTITVA-OS/releases/latest">Get the latest release</a>
+              <a class="btn btn-ghost" href="https://github.com/starboyffx-byte/ASTITVA-OS#-complete-installation--provisioning-guide">Read the full guide</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <span class="kicker">FAQ</span>
+          <h2>Questions, answered.</h2>
+          <p>What ASTITVA OS is, what it needs, and how it keeps your keys local.</p>
+        </div>
+
+        <div class="faq">
+          <details class="reveal">
+            <summary>What is ASTITVA OS?</summary>
+            <p>ASTITVA OS is an AI agent OS and system Copilot for rooted Android devices. It watches the screen, builds context from the accessibility tree and screenshots, reasons with a cloud or local language model, and performs actions such as taps, swipes and text input through root.</p>
+          </details>
+          <details class="reveal">
+            <summary>Does ASTITVA OS require root?</summary>
+            <p>Yes. ASTITVA OS needs a rooted Android device with the <code>su</code> binary available to Termux. Root access is used by <code>RootMotor</code> to inject gestures and by the setup script to grant permissions and register system services.</p>
+          </details>
+          <details class="reveal">
+            <summary>Which Android versions are supported?</summary>
+            <p>ASTITVA OS supports Android 8.0 (API level 26) and newer.</p>
+          </details>
+          <details class="reveal">
+            <summary>Can ASTITVA OS run offline?</summary>
+            <p>Yes. ASTITVA OS can load local GGUF models from <code>/sdcard/AstitvaModels</code>, so reasoning and vision analysis can run on-device without sending data to a cloud provider.</p>
+          </details>
+          <details class="reveal">
+            <summary>Which AI models and providers are supported?</summary>
+            <p>ASTITVA OS routes prompts to Gemini, Claude, OpenAI, DeepSeek, Groq, OpenRouter, SambaNova, Cerebras and GitHub Models, and can also run downloaded GGUF models locally through its native inference libraries.</p>
+          </details>
+          <details class="reveal">
+            <summary>Is ASTITVA OS open source?</summary>
+            <p>The source is published on GitHub for transparency and review, but the project is proprietary: the licence does not permit copying, redistribution or modification without written permission from the author. See the <a href="https://github.com/starboyffx-byte/ASTITVA-OS/blob/main/LICENSE">LICENSE</a> file.</p>
+          </details>
+          <details class="reveal">
+            <summary>How do I install ASTITVA OS?</summary>
+            <p>Download <code>astitva_os_v1.apk</code> from <a href="https://github.com/starboyffx-byte/ASTITVA-OS/releases/latest">GitHub Releases</a>, or clone the repository in Termux, run <code>build_v2.sh</code> to compile and sign the APK, then run <code>run_setup.sh</code> with root to install it, grant permissions and enable the accessibility and voice services.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="cta reveal">
+        <h2>Put an agent inside Android.</h2>
+        <p>Perception, memory and root-level action in one loop. Download the APK, or read the source and build it yourself.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/starboyffx-byte/ASTITVA-OS/releases/latest/download/astitva_os_v1.apk">Download ASTITVA OS</a>
+          <a class="btn btn-ghost" href="https://github.com/starboyffx-byte/ASTITVA-OS" rel="noopener">Star on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <a class="brand" href="./" aria-label="ASTITVA OS home">
+          <img src="assets/icon.png" width="28" height="28" alt="">
+          <span>ASTITVA OS<small>Developed by Vicky</small></span>
+        </a>
+        <div class="foot-links">
+          <a href="https://github.com/starboyffx-byte/ASTITVA-OS" rel="noopener">GitHub</a>
+          <a href="https://github.com/starboyffx-byte/ASTITVA-OS/releases" rel="noopener">Releases</a>
+          <a href="https://github.com/starboyffx-byte/ASTITVA-OS/issues" rel="noopener">Issues</a>
+          <a href="https://github.com/starboyffx-byte/ASTITVA-OS/blob/main/README.md" rel="noopener">Documentation</a>
+          <a href="https://github.com/sitaraladkaa" rel="noopener">Co-developer</a>
+        </div>
+      </div>
+      <p class="foot-legal">
+        <strong>Copyright © 2026 Vicky. All rights reserved.</strong>
+        ASTITVA OS and its binary packages are proprietary software. No copying, cloning or distribution of the codebase is permitted without written permission. Android is a trademark of Google LLC. ASTITVA OS is an independent project and is not affiliated with or endorsed by Google.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var nav = document.querySelector('.nav');
+      var toggle = document.querySelector('.nav-toggle');
+      var links = document.getElementById('nav-links');
+
+      function onScroll() {
+        nav.classList.toggle('is-scrolled', window.scrollY > 12);
+      }
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      if (toggle && links) {
+        toggle.addEventListener('click', function () {
+          var open = links.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        links.addEventListener('click', function (event) {
+          if (event.target.tagName === 'A') {
+            links.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      var items = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        items.forEach(function (el) { el.classList.add('is-in'); });
+        return;
+      }
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+      items.forEach(function (el) { observer.observe(el); });
+    })();
+  </script>
+</body>
+</html>
